@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}FitFuel — Protein Meals for Gym People{% endblock %}</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Custom CSS -->
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ══ NAVBAR ══════════════════════════════════════════════════ -->
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="{% url 'meals:home' %}">
+      <i class="fas fa-dumbbell me-2"></i>Fit<span>Fuel</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMenu">
+      {% if user.is_authenticated and user.is_owner %}
+        <!-- Owner Nav -->
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:owner_dashboard' %}"><i class="fas fa-gauge me-1"></i>Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:order_management' %}"><i class="fas fa-list-check me-1"></i>Orders</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:manage_meals' %}"><i class="fas fa-utensils me-1"></i>Meals</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:earnings' %}"><i class="fas fa-chart-line me-1"></i>Earnings</a></li>
+        </ul>
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="{% url 'accounts:profile' %}"><i class="fas fa-user me-1"></i>{{ user.username }}</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'accounts:logout' %}"><i class="fas fa-sign-out-alt me-1"></i>Logout</a></li>
+        </ul>
+      {% elif user.is_authenticated %}
+        <!-- Customer Nav -->
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="{% url 'meals:home' %}"><i class="fas fa-home me-1"></i>Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'meals:meal_list' %}"><i class="fas fa-bowl-food me-1"></i>Meals</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:subscription_plans' %}"><i class="fas fa-star me-1"></i>Plans</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'orders:order_history' %}"><i class="fas fa-clock-rotate-left me-1"></i>My Orders</a></li>
+        </ul>
+        <ul class="navbar-nav ms-auto align-items-center">
+          <li class="nav-item me-2">
+            <a class="nav-link" href="{% url 'orders:cart' %}">
+              <i class="fas fa-shopping-cart"></i>
+              {% if cart_count > 0 %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}
+            </a>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'accounts:profile' %}"><i class="fas fa-user me-1"></i>{{ user.username }}</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'accounts:logout' %}"><i class="fas fa-sign-out-alt me-1"></i>Logout</a></li>
+        </ul>
+      {% else %}
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="{% url 'meals:home' %}">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'meals:meal_list' %}">Meals</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'dashboard:subscription_plans' %}">Plans</a></li>
+        </ul>
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Login</a></li>
+          <li class="nav-item ms-2">
+            <a class="btn btn-primary btn-sm" href="{% url 'accounts:signup' %}">Sign Up Free</a>
+          </li>
+        </ul>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<!-- ══ MESSAGES ════════════════════════════════════════════════ -->
+{% if messages %}
+<div class="container mt-3">
+  {% for message in messages %}
+  <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- ══ MAIN CONTENT ════════════════════════════════════════════ -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ══ FOOTER ══════════════════════════════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <h5 class="footer-title"><i class="fas fa-dumbbell me-2"></i>FitFuel</h5>
+        <p style="color:var(--text-muted);font-size:0.88rem;">Protein-rich homemade meals delivered fast to gym people in Chennai & Coimbatore.</p>
+      </div>
+      <div class="col-md-2">
+        <h6 class="footer-title">Quick Links</h6>
+        <a href="{% url 'meals:home' %}" class="footer-link">Home</a>
+        <a href="{% url 'meals:meal_list' %}" class="footer-link">All Meals</a>
+        <a href="{% url 'dashboard:subscription_plans' %}" class="footer-link">Plans</a>
+      </div>
+      <div class="col-md-3">
+        <h6 class="footer-title">Account</h6>
+        {% if user.is_authenticated %}
+          <a href="{% url 'accounts:profile' %}" class="footer-link">My Profile</a>
+          <a href="{% url 'orders:order_history' %}" class="footer-link">My Orders</a>
+          <a href="{% url 'accounts:logout' %}" class="footer-link">Logout</a>
+        {% else %}
+          <a href="{% url 'accounts:signup' %}" class="footer-link">Sign Up</a>
+          <a href="{% url 'accounts:login' %}" class="footer-link">Login</a>
+        {% endif %}
+      </div>
+      <div class="col-md-3">
+        <h6 class="footer-title">Contact</h6>
+        <p style="color:var(--text-muted);font-size:0.85rem;">
+          <i class="fas fa-map-marker-alt me-2" style="color:var(--primary)"></i>Chennai & Coimbatore, TN<br>
+          <i class="fas fa-envelope me-2 mt-2" style="color:var(--primary)"></i>hello@fitfuel.in<br>
+          <i class="fas fa-phone me-2 mt-2" style="color:var(--primary)"></i>+91 98765 43210
+        </p>
+      </div>
+    </div>
+    <hr class="divider mt-4">
+    <p class="text-center mb-0" style="color:var(--text-muted);font-size:0.82rem;">
+      © 2025 FitFuel — Built with ❤️ and Django | Protein delivery for gym people
+    </p>
+  </div>
+</footer>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% load static %}
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

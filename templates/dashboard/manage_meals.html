@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Meals — FitFuel{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 style="font-weight:800;"><i class="fas fa-utensils me-2" style="color:var(--primary);"></i>Manage Meals</h2>
+      <p style="color:var(--text-muted);margin-bottom:0;">Add, edit, and control availability of your meals</p>
+    </div>
+    <a href="{% url 'dashboard:add_meal' %}" class="btn btn-primary">
+      <i class="fas fa-plus me-2"></i>Add New Meal
+    </a>
+  </div>
+
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Meal Name</th>
+            <th>Category</th>
+            <th>Price/100g</th>
+            <th>Protein/100g</th>
+            <th>Customizable</th>
+            <th>Available</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for meal in meals %}
+          <tr>
+            <td>
+              {% if meal.image %}
+                <img src="{{ meal.image.url }}" style="width:50px;height:50px;object-fit:cover;border-radius:8px;">
+              {% else %}
+                <div style="width:50px;height:50px;border-radius:8px;background:var(--dark3);display:flex;align-items:center;justify-content:center;">🍽️</div>
+              {% endif %}
+            </td>
+            <td><strong>{{ meal.name }}</strong><br><small style="color:var(--text-muted);">{{ meal.description|truncatewords:6 }}</small></td>
+            <td><span class="badge" style="background:rgba(46,204,113,0.1);color:var(--primary);">{{ meal.category.name }}</span></td>
+            <td style="color:var(--accent);font-weight:700;">₹{{ meal.price_per_100g }}</td>
+            <td><span class="protein-badge">{{ meal.protein_per_100g }}g</span></td>
+            <td>
+              {% if meal.is_customizable %}
+                <i class="fas fa-check" style="color:var(--primary);"></i>
+              {% else %}
+                <i class="fas fa-times" style="color:var(--text-muted);"></i>
+              {% endif %}
+            </td>
+            <td>
+              <a href="{% url 'dashboard:toggle_meal' meal.id %}" class="btn btn-sm {% if meal.is_available %}btn-success{% else %}btn-outline-secondary{% endif %}">
+                {% if meal.is_available %}Available{% else %}Hidden{% endif %}
+              </a>
+            </td>
+            <td>
+              <div class="d-flex gap-2">
+                <a href="{% url 'dashboard:edit_meal' meal.id %}" class="btn btn-outline-primary btn-sm">
+                  <i class="fas fa-pen"></i>
+                </a>
+                <form method="post" action="{% url 'dashboard:delete_meal' meal.id %}"
+                      onsubmit="return confirm('Delete {{ meal.name }}?')">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline-danger btn-sm">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="text-center py-5" style="color:var(--text-muted);">
+              No meals yet. <a href="{% url 'dashboard:add_meal' %}" style="color:var(--primary);">Add your first meal</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment Successful — FitFuel{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6 text-center">
+
+      <!-- Success Animation -->
+      <div style="width:100px;height:100px;border-radius:50%;background:rgba(46,204,113,0.15);border:3px solid var(--primary);display:flex;align-items:center;justify-content:center;margin:0 auto 24px;font-size:3rem;animation:pulse 1.5s ease-in-out;">
+        ✅
+      </div>
+
+      <h2 style="font-weight:800;color:var(--primary);">Payment Successful!</h2>
+      <p style="color:var(--text-muted);font-size:1rem;margin-bottom:4px;">
+        Your protein meal is being prepared 👩‍🍳
+      </p>
+      <p style="color:var(--text-muted);font-size:0.88rem;">Order #{{ order.id }}</p>
+
+      <!-- Payment Details Card -->
+      <div class="card p-4 mt-4 text-start" style="border-color:rgba(46,204,113,0.3);">
+        <h5 style="font-weight:700;margin-bottom:16px;">
+          <i class="fas fa-check-circle me-2" style="color:var(--primary);"></i>Payment Confirmed
+        </h5>
+        <div class="row g-3">
+          <div class="col-6">
+            <div style="color:var(--text-muted);font-size:0.78rem;">Payment ID</div>
+            <div style="font-size:0.85rem;font-weight:600;color:var(--primary);">
+              {{ order.razorpay_payment_id|default:"—" }}
+            </div>
+          </div>
+          <div class="col-6">
+            <div style="color:var(--text-muted);font-size:0.78rem;">Amount Paid</div>
+            <div style="font-size:1.1rem;font-weight:800;color:var(--accent);">₹{{ order.total_price }}</div>
+          </div>
+          <div class="col-6">
+            <div style="color:var(--text-muted);font-size:0.78rem;">Payment Status</div>
+            <span class="badge bg-success">Paid ✓</span>
+          </div>
+          <div class="col-6">
+            <div style="color:var(--text-muted);font-size:0.78rem;">Order Status</div>
+            <span class="badge bg-warning">{{ order.get_status_display }}</span>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <!-- Items Ordered -->
+        <div style="color:var(--text-muted);font-size:0.78rem;margin-bottom:10px;">ITEMS ORDERED</div>
+        {% for item in items %}
+        <div class="d-flex justify-content-between mb-2" style="font-size:0.88rem;">
+          <span>{{ item.meal.name }} ({{ item.quantity_grams }}g
+            {% if item.cooking_option %}· {{ item.cooking_option.name }}{% endif %})
+          </span>
+          <span style="color:var(--accent);font-weight:600;">₹{{ item.item_price }}</span>
+        </div>
+        {% endfor %}
+
+        <hr class="divider">
+
+        <div style="font-size:0.82rem;color:var(--text-muted);">
+          <i class="fas fa-map-marker-alt me-1" style="color:var(--primary);"></i>
+          {{ order.delivery_address }}
+        </div>
+      </div>
+
+      <!-- Delivery Info -->
+      <div class="card p-3 mt-3" style="background:rgba(255,193,7,0.07);border-color:rgba(255,193,7,0.2);">
+        <p style="margin:0;font-size:0.88rem;">
+          <i class="fas fa-clock me-2" style="color:#ffc107;"></i>
+          Estimated delivery: <strong style="color:#ffc107;">25–35 minutes</strong>
+        </p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="d-flex gap-3 justify-content-center mt-4">
+        <a href="{% url 'orders:order_tracking' order.id %}" class="btn btn-primary px-4">
+          <i class="fas fa-location-dot me-2"></i>Track Order
+        </a>
+        <a href="{% url 'meals:meal_list' %}" class="btn btn-outline-primary px-4">
+          <i class="fas fa-bowl-food me-2"></i>Order More
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

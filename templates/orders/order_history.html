@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}My Orders — FitFuel{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <h2 style="font-weight:800;margin-bottom:4px;">
+    <i class="fas fa-clock-rotate-left me-2" style="color:var(--primary);"></i>My Orders
+  </h2>
+  <p style="color:var(--text-muted);">Your full protein meal order history</p>
+
+  {% if orders %}
+  <div class="row g-3 mt-2">
+    {% for order in orders %}
+    <div class="col-12">
+      <div class="card p-4">
+        <div class="row align-items-center g-3">
+          <div class="col-md-2">
+            <div style="color:var(--text-muted);font-size:0.78rem;">ORDER</div>
+            <div style="font-weight:800;font-size:1.1rem;">#{{ order.id }}</div>
+            <div style="color:var(--text-muted);font-size:0.78rem;">{{ order.created_at|date:"d M Y" }}</div>
+          </div>
+          <div class="col-md-4">
+            <div style="color:var(--text-muted);font-size:0.78rem;margin-bottom:4px;">Items</div>
+            {% for item in order.items.all|slice:":2" %}
+              <div style="font-size:0.85rem;">{{ item.meal.name }} ({{ item.quantity_grams }}g)</div>
+            {% endfor %}
+            {% if order.items.count > 2 %}
+              <div style="font-size:0.78rem;color:var(--text-muted);">+{{ order.items.count|add:"-2" }} more item(s)</div>
+            {% endif %}
+          </div>
+          <div class="col-md-2 text-center">
+            <div style="color:var(--text-muted);font-size:0.78rem;">Protein</div>
+            <div style="color:var(--primary);font-weight:700;font-size:1rem;">{{ order.total_protein }}g</div>
+          </div>
+          <div class="col-md-2 text-center">
+            <div style="color:var(--text-muted);font-size:0.78rem;">Total</div>
+            <div style="color:var(--accent);font-weight:700;font-size:1.1rem;">₹{{ order.total_price }}</div>
+          </div>
+          <div class="col-md-2 text-end">
+            <span class="badge bg-{{ order.get_status_badge }} mb-2 d-block">{{ order.get_status_display }}</span>
+            <a href="{% url 'orders:order_tracking' order.id %}" class="btn btn-outline-primary btn-sm">
+              <i class="fas fa-eye me-1"></i>Track
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="no-items-placeholder mt-5">
+    <i class="fas fa-box-open d-block"></i>
+    <h5>No orders yet</h5>
+    <p>You haven't placed any orders. Start your fitness meal journey now!</p>
+    <a href="{% url 'meals:meal_list' %}" class="btn btn-primary mt-2">
+      <i class="fas fa-bowl-food me-2"></i>Browse Meals
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

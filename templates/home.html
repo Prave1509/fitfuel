@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}FitFuel — Protein Meals for Gym People{% endblock %}
+
+{% block content %}
+
+<!-- ══ HERO ════════════════════════════════════════════════════ -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="badge mb-3" style="background:rgba(46,204,113,0.15);color:var(--primary);border:1px solid var(--primary);font-size:0.82rem;padding:6px 14px;">
+          🏋️ Delivered in 30 mins
+        </span>
+        <h1 class="hero-title">
+          Fuel Your <span class="highlight">Gains</span><br>
+          Skip the Kitchen 🔥
+        </h1>
+        <p class="hero-subtitle mt-3 mb-4">
+          High-protein homemade meals delivered straight to you after your workout.
+          Customize every gram — your body, your rules.
+        </p>
+        <div class="d-flex gap-3 flex-wrap">
+          <a href="{% url 'meals:meal_list' %}" class="btn btn-primary btn-lg px-4">
+            <i class="fas fa-bowl-food me-2"></i>Order Now
+          </a>
+          <a href="{% url 'dashboard:subscription_plans' %}" class="btn btn-outline-primary btn-lg px-4">
+            View Plans
+          </a>
+        </div>
+        <!-- Stats -->
+        <div class="row g-3 mt-4">
+          <div class="col-4">
+            <div class="stat-card">
+              <div class="stat-number">50+</div>
+              <div class="stat-label">Meals Available</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="stat-card">
+              <div class="stat-number">30m</div>
+              <div class="stat-label">Avg Delivery</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="stat-card">
+              <div class="stat-number">100%</div>
+              <div class="stat-label">Homemade</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 d-none d-lg-flex justify-content-center">
+        <div style="position:relative;width:380px;height:380px;">
+          <div style="width:380px;height:380px;border-radius:50%;background:radial-gradient(circle, rgba(46,204,113,0.25) 0%, transparent 70%);display:flex;align-items:center;justify-content:center;">
+            <div style="text-align:center;">
+              <div style="font-size:8rem;line-height:1;">🍗</div>
+              <div class="protein-badge mt-2" style="font-size:0.95rem;padding:6px 16px;">250g Protein Ready</div>
+            </div>
+          </div>
+          <!-- floating badges -->
+          <div style="position:absolute;top:30px;right:10px;background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:0.82rem;">
+            🥚 3 Boiled Eggs<br><span style="color:var(--primary);font-weight:600;">18g protein</span>
+          </div>
+          <div style="position:absolute;bottom:60px;left:0;background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:0.82rem;">
+            🍗 Grilled Chicken<br><span style="color:var(--primary);font-weight:600;">31g protein</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CATEGORIES ══════════════════════════════════════════════ -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="section-title">Browse by <span>Category</span></h2>
+      <p class="section-sub">Pick your protein source and let us handle the rest</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2 justify-content-center">
+      <a href="{% url 'meals:meal_list' %}" class="category-pill active">
+        <i class="fas fa-border-all me-1"></i> All Meals
+      </a>
+      {% for cat in categories %}
+      <a href="{% url 'meals:meal_list' %}?category={{ cat.id }}" class="category-pill">
+        {% if cat.icon %}<i class="fas {{ cat.icon }} me-1"></i>{% endif %} {{ cat.name }}
+      </a>
+      {% empty %}
+      <p style="color:var(--text-muted);">No categories yet. Add meals from the dashboard!</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ══ FEATURED MEALS ══════════════════════════════════════════ -->
+<section class="py-4 pb-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="section-title">Featured <span>Meals</span></h2>
+        <p class="section-sub mb-0">High-protein picks for your fitness goals</p>
+      </div>
+      <a href="{% url 'meals:meal_list' %}" class="btn btn-outline-primary">View All</a>
+    </div>
+
+    {% if featured_meals %}
+    <div class="row g-4">
+      {% for meal in featured_meals %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card meal-card h-100">
+          <div style="overflow:hidden;height:200px;">
+            {% if meal.image %}
+              <img src="{{ meal.image.url }}" alt="{{ meal.name }}" class="w-100 h-100" style="object-fit:cover;">
+            {% else %}
+              <div class="w-100 h-100 d-flex align-items-center justify-content-center" style="background:var(--dark3);font-size:4rem;">🍽️</div>
+            {% endif %}
+          </div>
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <h5 class="mb-0" style="font-weight:700;">{{ meal.name }}</h5>
+              {% if meal.is_customizable %}
+              <span class="badge" style="background:rgba(255,107,53,0.15);color:var(--accent);border:1px solid var(--accent);font-size:0.68rem;">Customizable</span>
+              {% endif %}
+            </div>
+            <p style="color:var(--text-muted);font-size:0.85rem;flex:1;">{{ meal.description|truncatewords:14 }}</p>
+            <!-- Nutrition Row -->
+            <div class="d-flex gap-3 mb-3">
+              <div class="text-center">
+                <div class="protein-badge">{{ meal.protein_per_100g }}g</div>
+                <div style="font-size:0.72rem;color:var(--text-muted);margin-top:3px;">Protein/100g</div>
+              </div>
+              <div class="text-center">
+                <div class="protein-badge" style="background:rgba(255,107,53,0.1);border-color:var(--accent);color:var(--accent);">{{ meal.calories_per_100g }}</div>
+                <div style="font-size:0.72rem;color:var(--text-muted);margin-top:3px;">Kcal/100g</div>
+              </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="price-badge">₹{{ meal.price_per_100g }}<small style="font-weight:400;font-size:0.75rem;color:var(--text-muted)">/100g</small></span>
+              <a href="{% url 'meals:meal_detail' meal.pk %}" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus me-1"></i>Customize & Order
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-items-placeholder">
+      <i class="fas fa-bowl-food d-block"></i>
+      <h5>No meals yet</h5>
+      <p>The owner hasn't added meals yet. Check back soon!</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ══ HOW IT WORKS ════════════════════════════════════════════ -->
+<section class="py-5" style="background:var(--dark2);">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="section-title">How It <span>Works</span></h2>
+      <p class="section-sub">Simple steps, fresh protein in 30 minutes</p>
+    </div>
+    <div class="row g-4 text-center">
+      <div class="col-md-3">
+        <div class="step-circle">🍽️</div>
+        <h6 style="font-weight:700;">Browse Meals</h6>
+        <p style="color:var(--text-muted);font-size:0.85rem;">Choose from high-protein homemade meal options</p>
+      </div>
+      <div class="col-md-3">
+        <div class="step-circle">⚖️</div>
+        <h6 style="font-weight:700;">Customize</h6>
+        <p style="color:var(--text-muted);font-size:0.85rem;">Set your grams, cooking style & special instructions</p>
+      </div>
+      <div class="col-md-3">
+        <div class="step-circle">✅</div>
+        <h6 style="font-weight:700;">Place Order</h6>
+        <p style="color:var(--text-muted);font-size:0.85rem;">Pay via Cash or UPI and track live status</p>
+      </div>
+      <div class="col-md-3">
+        <div class="step-circle">🛵</div>
+        <h6 style="font-weight:700;">Fast Delivery</h6>
+        <p style="color:var(--text-muted);font-size:0.85rem;">Fresh protein meal at your door in 30 minutes</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CTA BANNER ══════════════════════════════════════════════ -->
+{% if not user.is_authenticated %}
+<section class="py-5">
+  <div class="container">
+    <div class="card text-center p-5" style="border-color:rgba(46,204,113,0.3);background:linear-gradient(135deg,var(--card-bg),#0a2a1a);">
+      <h2 style="font-weight:800;">Ready to Fuel Your Gains? 💪</h2>
+      <p style="color:var(--text-muted);">Join FitFuel and get customized protein meals delivered after every workout.</p>
+      <a href="{% url 'accounts:signup' %}" class="btn btn-primary btn-lg mx-auto mt-2" style="width:fit-content;">
+        Get Started — It's Free
+      </a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

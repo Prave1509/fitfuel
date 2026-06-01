@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}Subscription Plans — FitFuel{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="text-center mb-5">
+    <h2 style="font-weight:800;">Choose Your <span style="color:var(--primary);">Fitness Plan</span> 💪</h2>
+    <p style="color:var(--text-muted);">Weekly subscription plans tailored for your gym goals</p>
+  </div>
+
+  {% if plans %}
+  <div class="row g-4 justify-content-center">
+    {% for plan in plans %}
+    <div class="col-md-4">
+      <div class="plan-card {% if plan.plan_type == 'bulking' %}popular{% endif %}">
+        {% if plan.plan_type == 'bulking' %}
+        <div class="mb-3">
+          <span class="popular-badge">🔥 Most Popular</span>
+        </div>
+        {% endif %}
+        <div style="font-size:2.5rem;margin-bottom:12px;">
+          {% if plan.plan_type == 'bulking' %}🏋️
+          {% elif plan.plan_type == 'cutting' %}⚡
+          {% else %}🥗{% endif %}
+        </div>
+        <h4 style="font-weight:800;">{{ plan.name }}</h4>
+        <p style="color:var(--text-muted);font-size:0.88rem;">{{ plan.description }}</p>
+
+        <div class="plan-price mt-3 mb-1">₹{{ plan.price_per_week }}</div>
+        <div style="color:var(--text-muted);font-size:0.82rem;margin-bottom:20px;">per week</div>
+
+        <div class="d-flex flex-column gap-2 mb-4">
+          <div style="font-size:0.9rem;">
+            <i class="fas fa-check me-2" style="color:var(--primary);"></i>
+            {{ plan.meals_per_day }} meals per day
+          </div>
+          <div style="font-size:0.9rem;">
+            <i class="fas fa-check me-2" style="color:var(--primary);"></i>
+            {{ plan.protein_target }}g protein daily target
+          </div>
+          <div style="font-size:0.9rem;">
+            <i class="fas fa-check me-2" style="color:var(--primary);"></i>
+            {{ plan.calories_target }} kcal daily target
+          </div>
+          <div style="font-size:0.9rem;">
+            <i class="fas fa-check me-2" style="color:var(--primary);"></i>
+            Customizable every meal
+          </div>
+          <div style="font-size:0.9rem;">
+            <i class="fas fa-check me-2" style="color:var(--primary);"></i>
+            Fast daily delivery
+          </div>
+        </div>
+
+        {% if user.is_authenticated and user.is_customer %}
+        <button class="btn btn-primary w-100" onclick="alert('Subscription feature coming soon! Contact us to subscribe.')">
+          Get This Plan
+        </button>
+        {% else %}
+        <a href="{% url 'accounts:signup' %}" class="btn btn-primary w-100">
+          Sign Up to Subscribe
+        </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <!-- Default plans when none are in database -->
+  <div class="row g-4 justify-content-center">
+
+    <div class="col-md-4">
+      <div class="plan-card">
+        <div style="font-size:2.5rem;margin-bottom:12px;">🥗</div>
+        <h4 style="font-weight:800;">Weight Loss Plan</h4>
+        <p style="color:var(--text-muted);font-size:0.88rem;">Calorie-controlled, high protein meals for healthy fat loss</p>
+        <div class="plan-price mt-3 mb-1">₹799</div>
+        <div style="color:var(--text-muted);font-size:0.82rem;margin-bottom:20px;">per week</div>
+        <div class="d-flex flex-column gap-2 mb-4">
+          <div style="font-size:0.9rem;"><i class="fas fa-check me-2" style="color:var(--primary);"></i>2 meals per day</div>
+          <div style="font-size:0.9rem;"><i class="fas fa-check me-2" style="color:var(--primary);"></i>120g protein daily target</div>
+          <div style="font-size:0.9rem;"><i class="fas fa-check me-2" style="color:var(--primary);"></i>1400 kcal target</div>
+          <div style="font-size:0.9rem;"><i class="fas fa-check me-2" style="color:var(--primary);"></i>Customizable every meal</div>
+        </div>
+        <a href="{% url 'accounts:signup' %}" class="btn btn-outline-primary w-100">Get Started</a>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="plan-card popular">
+        <div class="mb-3"><span class="popular-badge">🔥 Most Popular</span></div>
+        <div style="font-size:2.5rem;margin-bottom:12px;">🏋️</div>
+        <h4 style="font-weight:800;">Bulking Plan</h4>
+        <p style="color:var(--text-muted);font-size:0.88rem;">High calorie, high protein meals for serious muscle gain</p>
+        <div class="plan-price mt-3 mb-1">₹1299</div>
+        <div style="color:var(--text-muted);font-size:0.82rem;margin-bottom:20px;">per week</div>
+        <div class="d-flex flex-column gap-2 mb-4">
+          <div style="font-size:0.9rem;"><i class="fas fa-check me-2" style="color:var(--primary);"></i>3 meals per day</div>
+          <div style="font-size:0.9rem;"><i class="fas fa-check me-2" style="color:var(--primary);"></i>250g protein daily target</div>
+          <div style="font-size:0.9rem;"><i class="fas fa-check me-2" style="color:var(--primary);"></i>3000 kcal target</div>
+          <div style="font-size:0.9rem;"><i class="fas fa-check me-2" style="color:var(--primary);"></i>Customizable every meal</div>
+        </div>
+        <a href="{% url 'accounts:signup' %}" class="btn btn-primary w-100">Get Started</a>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="plan-card">
+        <div style="font-size:2.5rem;margin-bottom:12px;">⚡</div>
+        <h4 style="font-weight:800;">Cutting Plan</h4>
+        <p style="color:var(--text-muted);font-size:0.88rem;">Preserve muscle while burning fat with clean protein meals</p>
+        <div class="plan-price mt-3 mb-1">₹999</div>
+        <div style="color:var(--text-muted);font-size:0.82rem;margin-bottom:20px;">per week</div>
+        <div class="d-flex flex-column gap-2 mb-4">
+          <div style="font-size:0.9rem;"><i class="fas fa-check me-2" style="color:var(--primary);"></i>2 meals per day</div>
+          <div style="font-size:0.9rem;"><i class="fas fa-check me-2" style="color:var(--primary);"></i>180g protein daily target</div>
+          <div style="font-size:0.9rem;"><i class="fas fa-check me-2" style="color:var(--primary);"></i>1800 kcal target</div>
+          <div style="font-size:0.9rem;"><i class="fas fa-check me-2" style="color:var(--primary);"></i>Customizable every meal</div>
+        </div>
+        <a href="{% url 'accounts:signup' %}" class="btn btn-outline-primary w-100">Get Started</a>
+      </div>
+    </div>
+
+  </div>
+  {% endif %}
+
+  <div class="text-center mt-5">
+    <p style="color:var(--text-muted);">All plans include free delivery · Coimbatore & Chennai</p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}My Profile — FitFuel{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <div style="width:60px;height:60px;border-radius:50%;background:rgba(46,204,113,0.15);border:2px solid var(--primary);display:flex;align-items:center;justify-content:center;font-size:1.6rem;">
+          {% if user.profile_image %}
+            <img src="{{ user.profile_image.url }}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">
+          {% else %}
+            <i class="fas fa-user" style="color:var(--primary);"></i>
+          {% endif %}
+        </div>
+        <div>
+          <h3 style="font-weight:800;margin-bottom:2px;">{{ user.get_full_name|default:user.username }}</h3>
+          <span class="badge" style="background:rgba(46,204,113,0.15);color:var(--primary);border:1px solid var(--primary);">
+            {{ user.get_role_display }}
+          </span>
+        </div>
+      </div>
+
+      <div class="card p-4">
+        <h5 class="mb-4" style="font-weight:700;"><i class="fas fa-pen me-2" style="color:var(--primary);"></i>Update Profile</h5>
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          {{ form|crispy }}
+          <button type="submit" class="btn btn-primary mt-3">
+            <i class="fas fa-save me-2"></i>Save Changes
+          </button>
+        </form>
+      </div>
+
+      {% if user.is_customer %}
+      <div class="card mt-4 p-4">
+        <h5 style="font-weight:700;"><i class="fas fa-clock-rotate-left me-2" style="color:var(--primary);"></i>Quick Links</h5>
+        <div class="d-flex gap-2 mt-3 flex-wrap">
+          <a href="{% url 'orders:order_history' %}" class="btn btn-outline-primary btn-sm">My Orders</a>
+          <a href="{% url 'orders:cart' %}" class="btn btn-outline-primary btn-sm">My Cart</a>
+          <a href="{% url 'meals:meal_list' %}" class="btn btn-outline-primary btn-sm">Browse Meals</a>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

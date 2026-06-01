@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}All Meals — FitFuel{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+      <h2 style="font-weight:800;">
+        {% if selected_category %}{{ selected_category.name }}{% else %}All Meals{% endif %}
+        <span style="color:var(--primary);">Menu 🍽️</span>
+      </h2>
+      <p style="color:var(--text-muted);">High-protein homemade meals — customizable to your goals</p>
+    </div>
+  </div>
+
+  <!-- Search + Filter -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <form method="get">
+        {% if selected_category %}
+        <input type="hidden" name="category" value="{{ selected_category.id }}">
+        {% endif %}
+        <div class="input-group">
+          <span class="input-group-text" style="background:var(--dark3);border-color:var(--border);color:var(--text-muted);">
+            <i class="fas fa-search"></i>
+          </span>
+          <input type="text" name="search" class="form-control search-bar" style="border-radius:0 8px 8px 0!important;"
+                 placeholder="Search meals..." value="{{ search_query }}">
+        </div>
+      </form>
+    </div>
+    <div class="col-md-6">
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'meals:meal_list' %}" class="category-pill {% if not selected_category %}active{% endif %}">All</a>
+        {% for cat in categories %}
+        <a href="{% url 'meals:meal_list' %}?category={{ cat.id }}" class="category-pill {% if selected_category.id == cat.id %}active{% endif %}">
+          {% if cat.icon %}<i class="fas {{ cat.icon }} me-1"></i>{% endif %}{{ cat.name }}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Meals Grid -->
+  {% if meals %}
+  <div class="row g-4">
+    {% for meal in meals %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card meal-card h-100">
+        <div style="overflow:hidden;height:210px;position:relative;">
+          {% if meal.image %}
+            <img src="{{ meal.image.url }}" alt="{{ meal.name }}">
+          {% else %}
+            <div class="w-100 h-100 d-flex align-items-center justify-content-center" style="background:var(--dark3);font-size:4rem;">🍽️</div>
+          {% endif %}
+          <div style="position:absolute;top:10px;left:10px;">
+            <span class="badge" style="background:rgba(0,0,0,0.7);color:white;border-radius:6px;">
+              {{ meal.category.name }}
+            </span>
+          </div>
+          {% if meal.is_customizable %}
+          <div style="position:absolute;top:10px;right:10px;">
+            <span class="badge" style="background:rgba(255,107,53,0.85);color:white;">Custom</span>
+          </div>
+          {% endif %}
+        </div>
+        <div class="card-body d-flex flex-column">
+          <h5 style="font-weight:700;margin-bottom:6px;">{{ meal.name }}</h5>
+          <p style="color:var(--text-muted);font-size:0.85rem;flex:1;">{{ meal.description|truncatewords:12 }}</p>
+
+          <!-- Nutrition Strip -->
+          <div class="d-flex gap-2 mb-3 flex-wrap">
+            <span class="protein-badge">🥩 {{ meal.protein_per_100g }}g protein</span>
+            <span class="protein-badge" style="background:rgba(255,107,53,0.1);border-color:var(--accent);color:var(--accent);">
+              🔥 {{ meal.calories_per_100g }} kcal
+            </span>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="price-badge">₹{{ meal.price_per_100g }}<small style="color:var(--text-muted);font-weight:400;">/100g</small></span>
+            <a href="{% url 'meals:meal_detail' meal.pk %}" class="btn btn-primary btn-sm">
+              <i class="fas fa-sliders me-1"></i>Customize
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="no-items-placeholder">
+    <i class="fas fa-bowl-food d-block"></i>
+    <h5>No meals found</h5>
+    <p>Try a different category or search term.</p>
+    <a href="{% url 'meals:meal_list' %}" class="btn btn-outline-primary">View All Meals</a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

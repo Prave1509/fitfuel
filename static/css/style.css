@@ -1,0 +1,514 @@
+/* ═══════════════════════════════════════════════
+   FitFuel — Custom Stylesheet
+   Color Theme: Dark Navy + Lime Green
+═══════════════════════════════════════════════ */
+
+:root {
+  --primary: #2ECC71;
+  --primary-dark: #27AE60;
+  --primary-light: #A8E6CF;
+  --accent: #FF6B35;
+  --dark: #0D1117;
+  --dark2: #161B22;
+  --dark3: #21262D;
+  --card-bg: #1C2128;
+  --text-light: #F0F6FC;
+  --text-muted: #8B949E;
+  --border: rgba(255,255,255,0.08);
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+
+/* ── Base ───────────────────────────────────── */
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background-color: var(--dark);
+  color: var(--text-light);
+  min-height: 100vh;
+}
+
+a { color: var(--primary); text-decoration: none; }
+a:hover { color: var(--primary-dark); }
+
+/* ── Navbar ─────────────────────────────────── */
+.navbar {
+  background: var(--dark2) !important;
+  border-bottom: 1px solid var(--border);
+  padding: 14px 0;
+}
+
+.navbar-brand {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--primary) !important;
+  letter-spacing: -0.5px;
+}
+
+.navbar-brand span { color: var(--text-light); }
+
+.nav-link {
+  color: var(--text-muted) !important;
+  font-weight: 500;
+  font-size: 0.9rem;
+  padding: 6px 14px !important;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s;
+}
+
+.nav-link:hover, .nav-link.active {
+  color: var(--primary) !important;
+  background: rgba(46, 204, 113, 0.1);
+}
+
+.cart-badge {
+  background: var(--accent);
+  color: white;
+  border-radius: 50%;
+  padding: 1px 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+/* ── Buttons ─────────────────────────────────── */
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #000;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  padding: 10px 24px;
+  transition: all 0.2s;
+}
+
+.btn-primary:hover {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
+  color: #000;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(46,204,113,0.4);
+}
+
+.btn-outline-primary {
+  border-color: var(--primary);
+  color: var(--primary);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+.btn-outline-primary:hover {
+  background: var(--primary);
+  color: #000;
+}
+
+.btn-danger { border-radius: var(--radius-sm); font-weight: 600; }
+.btn-success { background: var(--primary); border-color: var(--primary); color: #000; font-weight: 600; }
+
+/* ── Cards ───────────────────────────────────── */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-light);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+
+.card-header {
+  background: var(--dark3);
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+  border-radius: var(--radius) var(--radius) 0 0 !important;
+}
+
+/* ── Meal Cards ──────────────────────────────── */
+.meal-card { overflow: hidden; height: 100%; }
+
+.meal-card img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+
+.meal-card:hover img { transform: scale(1.05); }
+
+.protein-badge {
+  background: rgba(46,204,113,0.15);
+  border: 1px solid var(--primary);
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  display: inline-block;
+}
+
+.price-badge {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+/* ── Hero ─────────────────────────────────────── */
+.hero-section {
+  background: linear-gradient(135deg, var(--dark2) 0%, #0a2a1a 50%, var(--dark2) 100%);
+  padding: 100px 0 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-section::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -10%;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(46,204,113,0.12) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+.hero-title {
+  font-size: 3.2rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.hero-title .highlight { color: var(--primary); }
+.hero-subtitle { color: var(--text-muted); font-size: 1.1rem; }
+
+/* ── Stats ───────────────────────────────────── */
+.stat-card {
+  text-align: center;
+  padding: 30px 20px;
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+
+.stat-number { font-size: 2rem; font-weight: 800; color: var(--primary); }
+.stat-label { color: var(--text-muted); font-size: 0.85rem; margin-top: 4px; }
+
+/* ── Section Headings ────────────────────────── */
+.section-title {
+  font-size: 1.9rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.section-title span { color: var(--primary); }
+.section-sub { color: var(--text-muted); font-size: 0.95rem; }
+
+/* ── Category Pills ──────────────────────────── */
+.category-pill {
+  background: var(--dark3);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  border-radius: 30px;
+  padding: 8px 20px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s;
+  display: inline-block;
+}
+
+.category-pill:hover, .category-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #000;
+}
+
+/* ── Nutrition Bar ───────────────────────────── */
+.nutrition-bar {
+  background: var(--dark3);
+  border-radius: 20px;
+  height: 8px;
+  overflow: hidden;
+}
+
+.nutrition-fill { height: 100%; border-radius: 20px; }
+
+/* ── Cooking Option Buttons ──────────────────── */
+.cooking-btn {
+  background: var(--dark3);
+  border: 2px solid var(--border);
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  padding: 10px 18px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.cooking-btn.selected, .cooking-btn:hover {
+  background: rgba(46,204,113,0.15);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* ── Quantity Input ──────────────────────────── */
+.qty-input {
+  background: var(--dark3) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-light) !important;
+  border-radius: var(--radius-sm) !important;
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.qty-input:focus { border-color: var(--primary) !important; box-shadow: 0 0 0 3px rgba(46,204,113,0.2) !important; }
+
+/* ── Forms ───────────────────────────────────── */
+.form-control, .form-select {
+  background: var(--dark3) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-light) !important;
+  border-radius: var(--radius-sm) !important;
+  padding: 10px 14px;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px rgba(46,204,113,0.15) !important;
+}
+
+.form-control::placeholder { color: var(--text-muted); }
+.form-label { font-weight: 500; color: var(--text-muted); font-size: 0.88rem; margin-bottom: 6px; }
+
+/* ── Order Status Timeline ───────────────────── */
+.timeline-step {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  position: relative;
+}
+
+.step-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  border: 2px solid var(--border);
+  background: var(--dark3);
+  color: var(--text-muted);
+}
+
+.step-icon.done {
+  background: rgba(46,204,113,0.2);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.step-icon.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #000;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(46,204,113,0.4); }
+  70% { box-shadow: 0 0 0 10px rgba(46,204,113,0); }
+  100% { box-shadow: 0 0 0 0 rgba(46,204,113,0); }
+}
+
+/* ── Dashboard ───────────────────────────────── */
+.dash-stat-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+.dash-stat-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+}
+
+.dash-stat-number { font-size: 1.8rem; font-weight: 800; }
+.dash-stat-label { color: var(--text-muted); font-size: 0.82rem; margin-top: 2px; }
+
+/* ── Tables ──────────────────────────────────── */
+.table {
+  color: var(--text-light);
+  border-color: var(--border);
+}
+
+.table thead th {
+  background: var(--dark3);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  border-color: var(--border);
+  padding: 12px 16px;
+}
+
+.table tbody tr { border-color: var(--border); }
+.table tbody tr:hover { background: rgba(255,255,255,0.03); }
+.table td { padding: 14px 16px; vertical-align: middle; border-color: var(--border); }
+
+/* ── Badges ──────────────────────────────────── */
+.badge { font-weight: 600; font-size: 0.72rem; padding: 5px 10px; border-radius: 6px; }
+.bg-orange { background-color: var(--accent) !important; }
+
+/* ── Alerts ──────────────────────────────────── */
+.alert {
+  border-radius: var(--radius-sm);
+  border: none;
+  font-size: 0.9rem;
+}
+.alert-success { background: rgba(46,204,113,0.15); color: var(--primary); }
+.alert-danger { background: rgba(220,53,69,0.15); color: #f85149; }
+.alert-info { background: rgba(13,202,240,0.15); color: #0dcaf0; }
+.alert-warning { background: rgba(255,193,7,0.15); color: #ffc107; }
+
+/* ── Footer ──────────────────────────────────── */
+footer {
+  background: var(--dark2);
+  border-top: 1px solid var(--border);
+  padding: 40px 0 20px;
+}
+
+.footer-title { color: var(--primary); font-weight: 700; margin-bottom: 12px; }
+.footer-link { color: var(--text-muted); font-size: 0.88rem; display: block; margin-bottom: 6px; transition: color 0.2s; }
+.footer-link:hover { color: var(--primary); }
+
+/* ── Sidebar (dashboard) ─────────────────────── */
+.sidebar {
+  background: var(--dark2);
+  border-right: 1px solid var(--border);
+  min-height: calc(100vh - 60px);
+  padding: 24px 0;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-muted);
+  padding: 10px 20px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  border-left: 3px solid transparent;
+  text-decoration: none;
+}
+
+.sidebar-link:hover, .sidebar-link.active {
+  color: var(--primary);
+  background: rgba(46,204,113,0.08);
+  border-left-color: var(--primary);
+}
+
+/* ── Progress bar ────────────────────────────── */
+.progress { background: var(--dark3); border-radius: 20px; height: 10px; }
+.progress-bar { background: var(--primary); border-radius: 20px; }
+
+/* ── Search Bar ──────────────────────────────── */
+.search-bar {
+  background: var(--dark3);
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  padding: 10px 20px;
+  color: var(--text-light);
+  width: 100%;
+  outline: none;
+}
+.search-bar:focus { border-color: var(--primary); }
+
+/* ── How It Works ────────────────────────────── */
+.step-circle {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(46,204,113,0.15);
+  border: 2px solid var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  color: var(--primary);
+  margin: 0 auto 16px;
+}
+
+/* ── Subscription Cards ──────────────────────── */
+.plan-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px 24px;
+  transition: all 0.2s;
+  height: 100%;
+}
+
+.plan-card.popular {
+  border-color: var(--primary);
+  transform: scale(1.03);
+}
+
+.plan-card.popular .popular-badge {
+  background: var(--primary);
+  color: #000;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 12px;
+  border-radius: 20px;
+}
+
+.plan-price { font-size: 2rem; font-weight: 800; color: var(--primary); }
+
+/* ── Cart Totals ─────────────────────────────── */
+.cart-total-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  position: sticky;
+  top: 80px;
+}
+
+/* ── Misc ─────────────────────────────────────── */
+.text-primary { color: var(--primary) !important; }
+.text-accent { color: var(--accent) !important; }
+.bg-dark2 { background: var(--dark2); }
+.border-green { border-color: var(--primary) !important; }
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 20px 0;
+}
+
+.no-items-placeholder {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+
+.no-items-placeholder i { font-size: 3rem; margin-bottom: 16px; color: var(--border); }
+
+@media (max-width: 768px) {
+  .hero-title { font-size: 2rem; }
+  .plan-card.popular { transform: none; }
+}

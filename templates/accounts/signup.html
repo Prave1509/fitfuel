@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Sign Up — FitFuel{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+
+      <!-- Role Toggle -->
+      <div class="text-center mb-4">
+        <a href="{% url 'meals:home' %}" class="d-inline-block mb-4">
+          <span style="font-size:1.4rem;font-weight:800;color:var(--primary);">
+            <i class="fas fa-dumbbell me-2"></i>FitFuel
+          </span>
+        </a>
+        <h2 style="font-weight:800;">Create Account</h2>
+        <p style="color:var(--text-muted);">Join FitFuel and fuel your fitness</p>
+        <div class="d-flex gap-2 justify-content-center mt-3">
+          <a href="?role=customer" class="btn {% if role == 'customer' %}btn-primary{% else %}btn-outline-primary{% endif %} btn-sm px-4">
+            <i class="fas fa-user me-1"></i>Customer
+          </a>
+          <a href="?role=owner" class="btn {% if role == 'owner' %}btn-primary{% else %}btn-outline-primary{% endif %} btn-sm px-4">
+            <i class="fas fa-store me-1"></i>Owner
+          </a>
+        </div>
+      </div>
+
+      <div class="card p-4">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="role" value="{{ role }}">
+          {{ form|crispy }}
+          <button type="submit" class="btn btn-primary w-100 mt-3">
+            <i class="fas fa-user-plus me-2"></i>
+            Create {% if role == 'owner' %}Owner{% else %}Customer{% endif %} Account
+          </button>
+        </form>
+        <p class="text-center mt-3 mb-0" style="color:var(--text-muted);font-size:0.9rem;">
+          Already have an account?
+          <a href="{% url 'accounts:login' %}" style="color:var(--primary);">Login here</a>
+        </p>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard — FitFuel Owner{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-4">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 style="font-weight:800;">
+        Good {{ request.user.username }}! 👋
+      </h2>
+      <p style="color:var(--text-muted);margin-bottom:0;">Here's what's happening at your kitchen today</p>
+    </div>
+    <a href="{% url 'dashboard:add_meal' %}" class="btn btn-primary">
+      <i class="fas fa-plus me-2"></i>Add Meal
+    </a>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+      <div class="dash-stat-card">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="dash-stat-label">Today's Orders</div>
+            <div class="dash-stat-number">{{ today_orders_count }}</div>
+          </div>
+          <div class="dash-stat-icon" style="background:rgba(46,204,113,0.15);">
+            <i class="fas fa-receipt" style="color:var(--primary);"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="dash-stat-card">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="dash-stat-label">Pending Orders</div>
+            <div class="dash-stat-number" style="color:#ffc107;">{{ pending_count }}</div>
+          </div>
+          <div class="dash-stat-icon" style="background:rgba(255,193,7,0.15);">
+            <i class="fas fa-clock" style="color:#ffc107;"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="dash-stat-card">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="dash-stat-label">Today's Earnings</div>
+            <div class="dash-stat-number" style="color:var(--accent);">₹{{ today_earnings }}</div>
+          </div>
+          <div class="dash-stat-icon" style="background:rgba(255,107,53,0.15);">
+            <i class="fas fa-indian-rupee-sign" style="color:var(--accent);"></i>
+          </div>
+        </div>
+        <div style="font-size:0.75rem;color:var(--text-muted);margin-top:8px;">
+          Yesterday: ₹{{ yesterday_earnings }}
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="dash-stat-card">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="dash-stat-label">Active Meals</div>
+            <div class="dash-stat-number">{{ total_meals }}</div>
+          </div>
+          <div class="dash-stat-icon" style="background:rgba(13,202,240,0.15);">
+            <i class="fas fa-bowl-food" style="color:#0dcaf0;"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Orders Table -->
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span><i class="fas fa-list-check me-2" style="color:var(--primary);"></i>Recent Orders</span>
+      <a href="{% url 'dashboard:order_management' %}" class="btn btn-outline-primary btn-sm">View All</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Customer</th>
+            <th>Items</th>
+            <th>Protein</th>
+            <th>Amount</th>
+            <th>Payment</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in recent_orders %}
+          <tr>
+            <td><strong>#{{ order.id }}</strong></td>
+            <td>
+              <div style="font-weight:600;">{{ order.customer.username }}</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);">{{ order.created_at|timesince }} ago</div>
+            </td>
+            <td>
+              {% for item in order.items.all|slice:":2" %}
+                <div style="font-size:0.8rem;">{{ item.meal.name }} ({{ item.quantity_grams }}g)</div>
+              {% endfor %}
+              {% if order.items.count > 2 %}<div style="font-size:0.75rem;color:var(--text-muted);">+{{ order.items.count|add:"-2" }} more</div>{% endif %}
+            </td>
+            <td><span style="color:var(--primary);font-weight:600;">{{ order.total_protein }}g</span></td>
+            <td><span style="color:var(--accent);font-weight:700;">₹{{ order.total_price }}</span></td>
+            <td>
+              {% if order.payment_method == 'upi' %}
+              <span class="badge" style="background:rgba(13,202,240,0.15);color:#0dcaf0;">UPI</span>
+              {% else %}
+              <span class="badge" style="background:rgba(46,204,113,0.15);color:var(--primary);">Cash</span>
+              {% endif %}
+            </td>
+            <td><span class="badge bg-{{ order.get_status_badge }}">{{ order.get_status_display }}</span></td>
+            <td>
+              <form method="post" action="{% url 'dashboard:update_order_status' order.id %}" class="d-flex gap-1">
+                {% csrf_token %}
+                <select name="status" class="form-select form-select-sm" style="font-size:0.75rem;padding:4px 8px;max-width:130px;">
+                  {% for val, label in order.STATUS_CHOICES %}
+                  <option value="{{ val }}" {% if order.status == val %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm">✓</button>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="text-center py-4" style="color:var(--text-muted);">
+              No orders yet. Add meals and start taking orders!
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="row g-3 mt-3">
+    <div class="col-md-4">
+      <a href="{% url 'dashboard:manage_meals' %}" class="card p-3 text-decoration-none d-flex flex-row align-items-center gap-3">
+        <div class="dash-stat-icon" style="background:rgba(46,204,113,0.1);flex-shrink:0;">
+          <i class="fas fa-utensils" style="color:var(--primary);"></i>
+        </div>
+        <div>
+          <div style="font-weight:700;">Manage Meals</div>
+          <div style="color:var(--text-muted);font-size:0.82rem;">Add, edit or remove meals</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a href="{% url 'dashboard:earnings' %}" class="card p-3 text-decoration-none d-flex flex-row align-items-center gap-3">
+        <div class="dash-stat-icon" style="background:rgba(255,107,53,0.1);flex-shrink:0;">
+          <i class="fas fa-chart-bar" style="color:var(--accent);"></i>
+        </div>
+        <div>
+          <div style="font-weight:700;">View Earnings</div>
+          <div style="color:var(--text-muted);font-size:0.82rem;">Daily, weekly, monthly reports</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a href="{% url 'dashboard:order_management' %}" class="card p-3 text-decoration-none d-flex flex-row align-items-center gap-3">
+        <div class="dash-stat-icon" style="background:rgba(255,193,7,0.1);flex-shrink:0;">
+          <i class="fas fa-list-check" style="color:#ffc107;"></i>
+        </div>
+        <div>
+          <div style="font-weight:700;">All Orders</div>
+          <div style="color:var(--text-muted);font-size:0.82rem;">Manage and update order status</div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ meal.name }} — FitFuel{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb" style="background:none;padding:0;">
+      <li class="breadcrumb-item"><a href="{% url 'meals:home' %}" style="color:var(--text-muted);">Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'meals:meal_list' %}" style="color:var(--text-muted);">Meals</a></li>
+      <li class="breadcrumb-item active" style="color:var(--primary);">{{ meal.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-5">
+
+    <!-- Left: Meal Image & Nutrition -->
+    <div class="col-lg-5">
+      <div class="card" style="overflow:hidden;">
+        {% if meal.image %}
+          <img src="{{ meal.image.url }}" alt="{{ meal.name }}" style="width:100%;height:320px;object-fit:cover;">
+        {% else %}
+          <div style="height:320px;background:var(--dark3);display:flex;align-items:center;justify-content:center;font-size:6rem;">🍽️</div>
+        {% endif %}
+        <div class="card-body">
+          <div class="d-flex gap-2 mb-3">
+            <span class="badge" style="background:rgba(0,0,0,0.5);color:white;">{{ meal.category.name }}</span>
+            {% if meal.is_customizable %}
+            <span class="badge" style="background:rgba(255,107,53,0.2);color:var(--accent);border:1px solid var(--accent);">Customizable</span>
+            {% endif %}
+          </div>
+          <h3 style="font-weight:800;">{{ meal.name }}</h3>
+          <p style="color:var(--text-muted);font-size:0.9rem;">{{ meal.description }}</p>
+
+          <!-- Nutrition Table (per 100g) -->
+          <h6 style="font-weight:700;color:var(--primary);margin-top:20px;">Nutrition per 100g</h6>
+          <div class="row g-2 mt-1">
+            <div class="col-6">
+              <div style="background:var(--dark3);border-radius:8px;padding:12px;text-align:center;">
+                <div style="font-size:1.2rem;font-weight:700;color:var(--primary);">{{ meal.protein_per_100g }}g</div>
+                <div style="font-size:0.75rem;color:var(--text-muted);">Protein</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div style="background:var(--dark3);border-radius:8px;padding:12px;text-align:center;">
+                <div style="font-size:1.2rem;font-weight:700;color:var(--accent);">{{ meal.calories_per_100g }}</div>
+                <div style="font-size:0.75rem;color:var(--text-muted);">Calories</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div style="background:var(--dark3);border-radius:8px;padding:12px;text-align:center;">
+                <div style="font-size:1.2rem;font-weight:700;color:#ffc107;">{{ meal.carbs_per_100g }}g</div>
+                <div style="font-size:0.75rem;color:var(--text-muted);">Carbs</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div style="background:var(--dark3);border-radius:8px;padding:12px;text-align:center;">
+                <div style="font-size:1.2rem;font-weight:700;color:#0dcaf0;">{{ meal.fat_per_100g }}g</div>
+                <div style="font-size:0.75rem;color:var(--text-muted);">Fat</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Customization Form -->
+    <div class="col-lg-7">
+      <div class="card p-4">
+        <h4 style="font-weight:800;margin-bottom:4px;">
+          <i class="fas fa-sliders me-2" style="color:var(--primary);"></i>Customize Your Meal
+        </h4>
+        <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:24px;">
+          Choose your cooking style and how many grams you want
+        </p>
+
+        {% if user.is_authenticated and user.is_customer %}
+        <form method="post" action="{% url 'orders:add_to_cart' meal.pk %}">
+          {% csrf_token %}
+
+          <!-- Cooking Style -->
+          {% if cooking_options %}
+          <div class="mb-4">
+            <label class="form-label">🍳 How do you want it cooked?</label>
+            <div class="d-flex flex-wrap gap-2">
+              {% for option in cooking_options %}
+              <button type="button" class="cooking-btn {% if forloop.first %}selected{% endif %}"
+                      data-value="{{ option.id }}">
+                {{ option.name }}
+                {% if option.description %}
+                <small style="display:block;font-size:0.72rem;color:var(--text-muted);">{{ option.description }}</small>
+                {% endif %}
+              </button>
+              {% endfor %}
+            </div>
+            <input type="hidden" name="cooking_option" id="cooking_option_input"
+                   value="{{ cooking_options.first.id }}">
+          </div>
+          {% endif %}
+
+          <!-- Quantity Selector -->
+          <div class="mb-4">
+            <label class="form-label">⚖️ How many grams?
+              <small style="color:var(--text-muted);">({{ meal.min_quantity_grams }}g – {{ meal.max_quantity_grams }}g)</small>
+            </label>
+            <div class="d-flex align-items-center gap-3">
+              <button type="button" class="btn btn-outline-primary qty-btn"
+                      data-action="minus" data-target="quantity_grams" data-step="50">
+                <i class="fas fa-minus"></i>
+              </button>
+              <input type="number" id="quantity_grams" name="quantity_grams"
+                     class="form-control qty-input"
+                     value="100"
+                     min="{{ meal.min_quantity_grams }}"
+                     max="{{ meal.max_quantity_grams }}"
+                     data-price100="{{ meal.price_per_100g }}"
+                     data-protein100="{{ meal.protein_per_100g }}"
+                     style="max-width:100px;">
+              <button type="button" class="btn btn-outline-primary qty-btn"
+                      data-action="plus" data-target="quantity_grams" data-step="50">
+                <i class="fas fa-plus"></i>
+              </button>
+              <span style="color:var(--text-muted);font-size:0.9rem;">grams</span>
+            </div>
+          </div>
+
+          <!-- Live Price + Protein Calculator -->
+          <div class="card mb-4" style="background:rgba(46,204,113,0.05);border-color:rgba(46,204,113,0.2);">
+            <div class="card-body">
+              <div class="row text-center g-3">
+                <div class="col-4">
+                  <div style="font-size:0.78rem;color:var(--text-muted);">Total Price</div>
+                  <div id="live_price" style="font-size:1.4rem;font-weight:800;color:var(--accent);">₹{{ meal.price_per_100g }}</div>
+                </div>
+                <div class="col-4">
+                  <div style="font-size:0.78rem;color:var(--text-muted);">You Get</div>
+                  <div id="live_protein" style="font-size:1.4rem;font-weight:800;color:var(--primary);">{{ meal.protein_per_100g }}g protein</div>
+                </div>
+                <div class="col-4">
+                  <div style="font-size:0.78rem;color:var(--text-muted);">Calories</div>
+                  <div style="font-size:1.4rem;font-weight:800;color:#ffc107;">{{ meal.calories_per_100g }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Special Instructions -->
+          <div class="mb-4">
+            <label class="form-label">📝 Special Instructions <small style="color:var(--text-muted);">(optional)</small></label>
+            <textarea name="special_instructions" class="form-control"
+                      rows="2"
+                      placeholder="E.g. Less salt, no oil, extra spicy..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 py-3" style="font-size:1rem;">
+            <i class="fas fa-cart-plus me-2"></i>Add to Cart
+          </button>
+        </form>
+
+        {% elif user.is_authenticated and user.is_owner %}
+          <div class="text-center py-4" style="color:var(--text-muted);">
+            <i class="fas fa-store fa-2x mb-3 d-block" style="color:var(--primary);"></i>
+            You are logged in as an Owner.<br>
+            <a href="{% url 'dashboard:owner_dashboard' %}" class="btn btn-primary mt-3">Go to Dashboard</a>
+          </div>
+        {% else %}
+          <div class="text-center py-4">
+            <i class="fas fa-lock fa-2x mb-3 d-block" style="color:var(--primary);"></i>
+            <h5>Login to order this meal</h5>
+            <p style="color:var(--text-muted);">Create a free account to customize and order</p>
+            <div class="d-flex gap-2 justify-content-center mt-3">
+              <a href="{% url 'accounts:login' %}" class="btn btn-primary">Login</a>
+              <a href="{% url 'accounts:signup' %}" class="btn btn-outline-primary">Sign Up Free</a>
+            </div>
+          </div>
+        {% endif %}
+
+      </div>
+
+      <!-- Back Button -->
+      <a href="{% url 'meals:meal_list' %}" class="btn btn-outline-primary mt-3">
+        <i class="fas fa-arrow-left me-2"></i>Back to Meals
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}
